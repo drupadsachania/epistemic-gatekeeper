@@ -52,7 +52,7 @@ function DocRow({ label, desc, to, tag, tagColor, featured, external }: DocLink)
 const KAIROS_LINKS: DocLink[] = [
   {
     label: 'Research & Findings',
-    desc: 'Preprint (Oct 2026) · what the paper corrects · 2025–26 incidents · preliminary PoC 12% → 3% vs. same LLM',
+    desc: 'V2.1 (Dec 2026) with V2 beside it · errata and currency note · 2025–26 incidents · preliminary PoC 12% → 3%',
     to: '/research',
     tag: 'PAPER',
     tagColor: 'var(--amber)',

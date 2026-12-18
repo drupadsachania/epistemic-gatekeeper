@@ -23,15 +23,23 @@ const incidents = [
   { name: "ForcedLeak", id: "CVSS 9.4", what: "Injection via a web-form field in Salesforce Agentforce; exfiltration to an expired, re-registered allow-listed domain.", control: "Taint tracking to communication sinks; signed capabilities", gap: "Allow-list hygiene (domain expiry)" },
   { name: "MCP STDIO command injection", id: "10 CVEs incl. CVE-2026-30615", what: "Unvalidated command and arguments in MCP server configuration led to remote code execution.", control: "Tool allow-listing; LLM holds no tool authority", gap: "Supply-chain review of tool servers" },
   { name: "Git MCP server", id: "CVE-2025-68143 / -68144 / -68145", what: "Path traversal and argument injection, reachable through prompt injection.", control: "Taint veto on execution sinks", gap: "Patch management" },
-  { name: "AI-gateway exploitation", id: "CVE-2026-59822 + CVE-2026-42271", what: "Authentication bypass chained with command injection, observed in the wild; cryptominers deployed.", control: "Short-lived per-agent identities; sinks gated by provenance", gap: "Conventional exposure management" },
+  { name: "LiteLLM MCP gateway auth bypass", id: "CVE-2026-59822", what: "OAuth2 passthrough fallback returned unrestricted UserAPIKeyAuth(); observed separately from CVE-2026-42271.", control: "Short-lived identities; fail-closed gateway authentication", gap: "Exposure and patch management" },
+  { name: "LiteLLM MCP test-endpoint RCE", id: "CVE-2026-42271 · CVSS 3.1 8.8", what: "Unvalidated command/args/env in MCP STDIO test endpoints; chainable with Starlette CVE-2026-48710.", control: "Tool allow-lists; role-gated admin endpoints; provenance checks", gap: "Upstream framework and patch management" },
+  { name: "Exposed agent-framework prompt injection", id: "LangChain · Flowise · OpenWebUI · Node-RED", what: "Blind instruction override used Base64 shell commands and OAST DNS callbacks, then staged payloads.", control: "Taint veto and egress controls; the LLM holds no shell authority", gap: "Network egress and conventional exposure management" },
   { name: "GTG-1002", id: "AI-orchestrated campaign", what: "Agentic tooling did most of the tactical work; the attacker's own agent overstated findings and fabricated data.", control: "Machine-speed DEFER / ESCALATE; adversary-agent claims treated as untrusted", gap: "Attribution contested; no public IOCs" },
+];
+
+const v21Corrections = [
+  { topic: "Wiz / LiteLLM telemetry", detail: "CVE-2026-59822 and CVE-2026-42271 were separate activities, not a chain. A separate Wiz chain used CVE-2026-59821; CVE-2026-48710 can chain with CVE-2026-42271 for unauthenticated RCE." },
+  { topic: "Package hallucinations", detail: "The 19.7% rate is over 2.23 million generated package references across 576,000 code samples, not over code samples." },
+  { topic: "Precision clarifications", detail: "V2.1 also separates primary CVSS records, clarifies MCP server chaining, and adds the MITRE GTG-1002 Campaign C0062 attribution caveat." },
 ];
 
 /* ETRA-v2 Appendix A — changes from Version 1. */
 const corrections = [
   { topic: "Workforce gap", v1: "4.8M unfilled roles (ISC2 2025)", v2: "4.8M is the ISC2 2024 estimate. ISC2 2025 published no headcount gap: 59% report critical or significant skills gaps." },
   { topic: "Calibration figures", v1: "ECE 37–57% on HLE (text-only board)", v2: "These are RMS calibration error, now from the full multimodal leaderboard (Oct 2026): 38–57% for most models, one at 20%." },
-  { topic: "Hallucination rates", v1: "15–52% aggregate; \"up to 99%\" for code", v2: "Withdrawn (secondary statistics site). Primary measurements: ≈3–20% grounded summarisation; 19.7% of code samples cite non-existent packages." },
+  { topic: "Hallucination rates", v1: "15–52% aggregate; \"up to 99%\" for code", v2: "Withdrawn (secondary statistics site). Primary measurements: ≈3–20% grounded summarisation; 19.7% of generated package references cite non-existent packages." },
   { topic: "Calibration design", v1: "ECE used as a per-hypothesis gate", v2: "A category error. ECE and Brier certify a deployment; each decision is gated on calibrated confidence with risk-controlled thresholds." },
   { topic: "Proof-of-concept framing", v1: "15–52% → 3%, compared with industry-wide statistics", v2: "12% → 3% against the same LLM unconstrained. Labelled preliminary; deferral precision and analyst time were not measured." },
   { topic: "Alert volume and trust", v1: "100,000 alerts/day, 70% abandoned, 94% / 92% AI adoption and trust", v2: "Replaced with SANS 2026: 79% of SOCs use AI or ML, 36% have integrated it into defined workflows." },
@@ -79,8 +87,9 @@ const Research = () => (
           Research & Papers
         </h1>
         <p className="text-lg text-muted-foreground leading-relaxed">
-          Version 2 of the paper behind Kairos. Between April and October 2026 the risks it
-          anticipated became incident reports, and the paper corrected itself where v1 was wrong.
+          Version 2.1 is the lasting paper record: it keeps the V2 framework and findings, and adds
+          factual corrections, precision clarifications, citation updates and an August–December 2026
+          currency note. V2 remains available beside it.
         </p>
       </div>
     </section>
@@ -88,59 +97,53 @@ const Research = () => (
     {/* Primary Paper */}
     <section className="px-6 pb-16">
       <div className="max-w-3xl mx-auto">
-        <div className="border border-border rounded-lg p-6 card-hover">
-          <div className="flex items-start gap-4">
-            <FileText className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-mono text-muted-foreground mb-2">Preprint · Version 2 · October 2026 (Version 1: April 2026)</p>
-              <h2 className="mb-2">
-                Earning the Right to Act: Epistemic Control Loops for Trustworthy Agentic Security Operations
-              </h2>
-              <p className="text-sm text-muted-foreground mb-4">Drupad H. Sachania · Independent Researcher, Bengaluru</p>
-              <blockquote className="border-l-2 border-primary/40 pl-4 my-4 text-sm italic text-foreground/80">
-                "The question is not whether an LLM can generate a hypothesis. The question is whether the
-                system knows when not to believe it."
-              </blockquote>
-              <div className="border-t border-border pt-4">
-                <h3 className="text-sm mb-2">Abstract</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                  SOCs are adopting agentic AI faster than they are learning to govern it: 79% use AI or
-                  machine learning, but only 36% have integrated it into defined workflows (SANS 2026).
-                  Between mid-2025 and late 2026, zero-click prompt injection against Microsoft 365 Copilot,
-                  data exfiltration from Salesforce Agentforce, a systemic command-injection flaw across the
-                  Model Context Protocol ecosystem, and in-the-wild exploitation of AI gateways showed the
-                  same root cause: agents that treat untrusted context as instructions and act on it with
-                  unearned confidence.
+        <div className="grid md:grid-cols-2 gap-4">
+          <div className="border border-primary/40 rounded-lg p-6 card-hover">
+            <div className="flex items-start gap-4">
+              <FileText className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-mono text-primary mb-2">Current · Version 2.1 · December 2026</p>
+                <h2 className="mb-2">Earning the Right to Act — Errata, Corrigendum & Currency Note</h2>
+                <p className="text-sm text-muted-foreground mb-4">Drupad H. Sachania · Companion to Preprint V2</p>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                  Two substantive factual corrections, six precision clarifications and nine bibliographic updates.
+                  The framework architecture and preliminary proof-of-concept results are unchanged.
                 </p>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  The paper argues the central problem is insufficient <span className="text-foreground">epistemic control</span>,
-                  not insufficient automation. It embeds measurable controls in an OODA loop: zero-trust
-                  ingestion with provenance and taint tracking; LLMs restricted to competing, ATT&amp;CK-grounded
-                  hypotheses; a triple decision gate with a provenance veto; and bounded outcomes routed by
-                  action risk tier, with signed capability tokens and a tamper-evident audit trail aligned
-                  with ISO/IEC 42001 and the NIST AI RMF.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 mt-5">
-                <a
-                  href="/EARNING_THE_RIGHT_TO_ACT.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm text-primary font-medium hover:gap-2.5 transition-all"
-                >
-                  Read the preprint <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href="/EARNING_THE_RIGHT_TO_ACT_v1.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Version 1 (archived) <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
+                  <a href="/EARNING_THE_RIGHT_TO_ACT_v2.1.pdf" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-primary font-medium">
+                    Read V2.1 <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
+
+          <div className="border border-border rounded-lg p-6 card-hover">
+            <div className="flex items-start gap-4">
+              <FileText className="h-8 w-8 text-muted-foreground flex-shrink-0 mt-1" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-mono text-muted-foreground mb-2">Preserved record · Version 2 · October 2026</p>
+                <h2 className="mb-2">Earning the Right to Act: Epistemic Control Loops for Trustworthy Agentic Security Operations</h2>
+                <p className="text-sm text-muted-foreground mb-4">Drupad H. Sachania · Independent Researcher, Bengaluru</p>
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
+                  <a href="/EARNING_THE_RIGHT_TO_ACT.pdf" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-primary font-medium">
+                    Read V2 <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <a href="/EARNING_THE_RIGHT_TO_ACT_v1.pdf" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                    V1 archive <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 grid sm:grid-cols-3 gap-3">
+          {v21Corrections.map((c) => (
+            <div key={c.topic} className="border border-border rounded-lg p-4">
+              <p className="text-xs font-mono uppercase tracking-wide text-primary mb-2">{c.topic}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{c.detail}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -276,9 +279,10 @@ const Research = () => (
         <h2 className="mb-2">Capability is not calibration</h2>
         <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
           Accuracy on Humanity's Last Exam has risen substantially since April 2026; calibration error mostly
-          has not. One model reaches 20%, so good calibration is achievable, but it does not come
-          automatically with capability. The benchmark's own labels are noisy too, which is why the
-          evaluation protocol makes label quality a first-class requirement.
+          has not. The V2.1 currency note records the September 2026 HLE-Diamond leaderboard: RMS calibration
+          error ranged from 4.7% to 76.3% across reported models, with no significant correlation between
+          accuracy and calibration error among 14 comparable frontier models. Good calibration is achievable,
+          but it does not come automatically with capability.
         </p>
         <div className="border border-border rounded-lg overflow-x-auto">
           <Table>

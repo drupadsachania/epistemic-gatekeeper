@@ -59,9 +59,10 @@ const Index: React.FC = () => (
           evidence has earned an action, and how far that action may reach.
         </p>
         <div className="k-row">
-          <a className="k-btn k-btn--primary" href="/EARNING_THE_RIGHT_TO_ACT.pdf" target="_blank" rel="noopener noreferrer">
-            Read the paper <span className="k-arrow" aria-hidden="true">→</span>
+          <a className="k-btn k-btn--primary" href="/EARNING_THE_RIGHT_TO_ACT_v2.1.pdf" target="_blank" rel="noopener noreferrer">
+            Read V2.1 <span className="k-arrow" aria-hidden="true">→</span>
           </a>
+          <a className="k-btn k-btn--secondary" href="/EARNING_THE_RIGHT_TO_ACT.pdf" target="_blank" rel="noopener noreferrer">V2 paper</a>
           <a className="k-btn k-btn--secondary" href="#how">Try the framework</a>
         </div>
 
@@ -239,7 +240,7 @@ const Index: React.FC = () => (
         <div className="k-row">
           <Link className="k-btn k-btn--primary" to="/research">Methodology and results <span className="k-arrow" aria-hidden="true">→</span></Link>
           <a className="k-btn k-btn--secondary" href="https://github.com/kairos-dev-kairos-ecl/kairos-core/blob/main/Docs/KAIROS-009-evaluation-protocol.md" target="_blank" rel="noopener noreferrer">Evaluation protocol</a>
-          <a className="k-btn k-btn--secondary" href="/EARNING_THE_RIGHT_TO_ACT.pdf" target="_blank" rel="noopener noreferrer">Paper (PDF)</a>
+          <a className="k-btn k-btn--secondary" href="/EARNING_THE_RIGHT_TO_ACT_v2.1.pdf" target="_blank" rel="noopener noreferrer">V2.1 corrigendum (PDF)</a>
         </div>
       </div>
     </section>
