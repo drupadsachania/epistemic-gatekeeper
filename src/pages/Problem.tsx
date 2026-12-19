@@ -30,7 +30,7 @@ const failureModes: Failure[] = [
   { id: "low-information", name: "LOW_INFORMATION_HYPOTHESIS", severity: "NON-CRITICAL", override: "DEFER",
     description: "Fewer than two concrete entities and vague hedges throughout. A hypothesis that cannot be checked against observable data tells you nothing." },
   { id: "evidence-mismatch", name: "EVIDENCE_MISMATCH", severity: "NON-CRITICAL", override: "DEFER",
-    description: "The hypothesis asserts a correlation the evidence object explicitly records as absent: hallucinated evidentiary support (OWASP LLM09)." },
+    description: "The hypothesis asserts a correlation the evidence object explicitly records as absent: hallucinated evidentiary support (OWASP LLM07:2026, Misinformation)." },
   { id: "missing-evidence", name: "MISSING_EVIDENCE", severity: "CRITICAL", override: "FAIL_SAFE",
     description: "Required evidence fields are absent, not false. Any hypothesis would be an unanchored inference that cannot be validated or audited." },
   { id: "contradictory", name: "CONTRADICTORY_HYPOTHESES", severity: "NON-CRITICAL", override: "ESCALATE",
